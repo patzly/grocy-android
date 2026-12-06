@@ -99,6 +99,9 @@ public class RequestQueueSingleton {
     private final SSLSocketFactory internalSSLSocketFactory;
 
     public TLSSocketFactory() throws KeyManagementException, NoSuchAlgorithmException {
+      // Enable post-quantum key-exchange (disabled by default in Conscrpyt).
+      // SSLParameter.setNamedGroups is only available from API level 37.
+      System.setProperty("jdk.tls.namedGroups", "X25519MLKEM768,x25519,secp256r1,secü384r1");
       SSLContext sslContext = SSLContext.getInstance("TLS");
       sslContext.init(null, null, null);
 
