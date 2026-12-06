@@ -349,6 +349,16 @@ public class UiUtil {
         }
         return insets;
       }
+
+      @Override
+      public void onEnd(@NonNull WindowInsetsAnimationCompat animation) {
+        // Make sure the FAB ends up at its resting position when the keyboard is gone,
+        // even if the animation was skipped or interrupted (see guard in onProgress).
+        WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(binding.coordinatorMain);
+        if (insets != null && !insets.isVisible(Type.ime())) {
+          binding.bottomAppBar.setFabAnchorMode(binding.bottomAppBar.getFabAnchorMode());
+        }
+      }
     };
     ViewCompat.setOnApplyWindowInsetsListener(binding.coordinatorMain, (v, insets) -> {
       int bottomInsetIme = insets.getInsets(Type.ime()).bottom;
@@ -388,7 +398,13 @@ public class UiUtil {
           focusedScrollOffset = 0;
         }
       } else {
-        binding.fabMain.setY(fabBaseY);
+        // Let the BottomAppBar put the FAB back to its own resting position instead of
+        // setting an absolute y value calculated from the display height. The absolute value
+        // gets out of sync with the FAB's layout position (e.g. on Android 16 when the
+        // keyboard closes during a page transition), which made the FAB jump to the top.
+        // setFabAnchorMode() re-applies anchor gravity + translation and requests a layout,
+        // the same thing that happens after a configuration change (rotation workaround).
+        binding.bottomAppBar.setFabAnchorMode(binding.bottomAppBar.getFabAnchorMode());
         scrollBehavior.updateSnackbarAnchor();
         ViewCompat.setElevation(binding.fabMain, 0);
         binding.fabMain.setCompatElevation(0);
