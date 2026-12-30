@@ -357,8 +357,11 @@ public class ShoppingListItemEditFragment extends BaseFragment implements Barcod
   }
 
   public void focusNextView() {
+    if (binding == null) {
+      return;
+    }
     View nextView = FocusFinder.getInstance()
-        .findNextFocus(binding.container, activity.getCurrentFocus(), View.FOCUS_DOWN);
+        .findNextFocus(binding.container, binding.container.findFocus(), View.FOCUS_DOWN);
     if (nextView == null) {
       clearInputFocus();
       return;
