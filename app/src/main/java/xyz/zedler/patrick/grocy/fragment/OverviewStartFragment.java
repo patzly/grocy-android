@@ -101,11 +101,13 @@ public class OverviewStartFragment extends BaseFragment {
     activity.setSystemBarBehavior(systemBarBehavior);
 
     binding.relative.post(() -> {
+      if (binding == null) return;
       LayoutTransition transition = new LayoutTransition();
       transition.enableTransitionType(LayoutTransition.CHANGING);
       binding.relative.setLayoutTransition(transition);
     });
     binding.linearContainer.post(() -> {
+      if (binding == null) return;
       LayoutTransition transition = new LayoutTransition();
       transition.enableTransitionType(LayoutTransition.CHANGING);
       binding.linearContainer.setLayoutTransition(transition);
